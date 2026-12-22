@@ -71,14 +71,14 @@ export default class PostEmojiFeature {
         this.rootElement.style.setProperty('--enhanced-emojis-custom-inline-post-size', config.customInlinePostEmojiSize);
         this.rootElement.style.setProperty('--enhanced-emojis-standard-post-size', config.standardPostEmojiSize);
         this.rootElement.style.setProperty('--enhanced-emojis-standard-inline-post-size', config.standardInlinePostEmojiSize);
-        this.syncPostEmojiClassification(config.enableCustomPostEmojis);
+        this.syncPostEmojiClassification(config.enableCustomPostEmojis || config.enableStandardPostEmojis);
     }
 
     private hasMutationObserver(): boolean {
         return typeof globalThis.MutationObserver === 'function';
     }
 
-    private syncPostEmojiClassification(enableCustomPostEmojis: boolean): void {
+    private syncPostEmojiClassification(enablePostEmojiClassification: boolean): void {
         const body = globalThis.document?.body;
         const root = globalThis.document?.documentElement;
 
@@ -86,7 +86,7 @@ export default class PostEmojiFeature {
             return;
         }
 
-        if (!enableCustomPostEmojis) {
+        if (!enablePostEmojiClassification) {
             this.stopPostEmojiObserver();
             this.stopPostEmojiBodyObserver();
             this.clearPostEmojiInitialScanTimeout();
