@@ -81,7 +81,7 @@ function createEmojiPreferenceComponent<ValueType extends string>(
         const help = React.createElement('p', {className: 'enhanced-emojis-preference-setting__help'}, descriptor.helpText);
 
         if (previewSize === undefined) {
-            return React.createElement('div', {className: 'enhanced-emojis-preference-setting'}, options, help);
+            return React.createElement('div', {className: 'enhanced-emojis-preference-setting'}, help, options);
         }
 
         return React.createElement('div', {className: 'enhanced-emojis-preference-setting enhanced-emojis-preference-setting--with-preview'},

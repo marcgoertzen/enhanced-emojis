@@ -198,13 +198,16 @@ function createBooleanPreferenceSettingComponent(
             informChange(preferenceName, nextEnabled ? 'true' : 'false');
         };
 
-        return renderToggleSetting({
-            checked: enabled,
-            label,
-            offText: translations['enhanced_emojis.settings.enable.state.off'],
-            onText: translations['enhanced_emojis.settings.enable.state.on'],
-            onToggle: toggleEnabled,
-        });
+        return React.createElement('div', {className: 'enhanced-emojis-preference-setting'},
+            React.createElement('p', {className: 'enhanced-emojis-preference-setting__help'}, enabled ? translations['enhanced_emojis.settings.enable.enabled_message'] : translations['enhanced_emojis.settings.enable.disabled_message']),
+            renderToggleSetting({
+                checked: enabled,
+                label,
+                offText: translations['enhanced_emojis.settings.enable.state.off'],
+                onText: translations['enhanced_emojis.settings.enable.state.on'],
+                onToggle: toggleEnabled,
+            }),
+        );
     };
 }
 
@@ -379,22 +382,6 @@ export function createEnhancedEmojisUserSettingsConfig(
             component: createMasterEnableSettingComponent(translations),
         },
     ];
-
-    if (normalizedUserPreferences.enableEnhancedEmojis) {
-        generalSettings.push({
-            type: 'custom' as const,
-            name: 'enableEnhancedEmojisEnabledMessage',
-            component: createMessageSettingComponent(translations['enhanced_emojis.settings.enable.enabled_message']),
-        });
-    }
-
-    if (!normalizedUserPreferences.enableEnhancedEmojis) {
-        generalSettings.push({
-            type: 'custom' as const,
-            name: 'enableEnhancedEmojisDisabledMessage',
-            component: createMessageSettingComponent(translations['enhanced_emojis.settings.enable.disabled_message']),
-        });
-    }
 
     if (normalizedUserPreferences.enableEnhancedEmojis && !normalizedAdminConfig.enableCustomPostEmojis && !normalizedAdminConfig.enableCustomReactionEmojis && !normalizedAdminConfig.enableStandardPostEmojis && !normalizedAdminConfig.enableStandardReactionEmojis) {
         generalSettings.push({

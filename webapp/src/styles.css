@@ -16,7 +16,7 @@
 }
 
 /* User settings radio options */
-.enhanced-emojis-preference-setting--with-preview > .enhanced-emojis-preference-setting__help {
+.enhanced-emojis-preference-setting > .enhanced-emojis-preference-setting__help {
     margin: 0 0 8px;
 }
 
