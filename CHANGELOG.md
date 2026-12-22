@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and the project uses Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Added live emoji size previews to the six user size settings.
+
 ## [0.5.0]
 
 ### Added

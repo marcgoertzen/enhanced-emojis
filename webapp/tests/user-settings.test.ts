@@ -12,6 +12,7 @@ import {
     createMasterEnableSettingComponent,
     registerEnhancedEmojisUserSettings,
 } from 'settings';
+import * as emojiSizeDraft from 'settings/components/emoji-size-draft';
 
 import {Client4} from 'mattermost-redux/client';
 
@@ -38,6 +39,18 @@ function registry() {
 function registeredSettings(target: ReturnType<typeof registry>) {
     expect(target.registerUserSettings).toHaveBeenCalledTimes(1);
     return target.registerUserSettings.mock.calls[0][0];
+}
+
+function previewDetails(rendered: React.ReactElement): {fontSize: string; label: string} {
+    const preview = rendered.props.children[1].props.children[1] as React.ReactElement;
+    return {
+        fontSize: preview.props.children[0].props.children.props.style.fontSize,
+        label: preview.props.children[1].props.children,
+    };
+}
+
+function sizeOptions(rendered: React.ReactElement): React.ReactElement[] {
+    return rendered.props.children[1].props.children[0].props.children as React.ReactElement[];
 }
 
 describe('user preference migration and persistence', () => {
@@ -192,15 +205,16 @@ describe('settings UI', () => {
         try {
             const presetSetting = (settings.sections[1] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>}).settings[0];
             const presetElement = presetSetting.component({informChange: jest.fn()});
-            const options = presetElement.props.children[0].props.children as React.ReactElement[];
+            const options = presetElement.props.children[1].props.children as React.ReactElement[];
             options.find((option) => option.props.children[0].props.value === preset)?.props.children[0].props.onChange();
 
             const expected = getEmojiSizePresetValues(preset);
             for (const [index, name] of ['standardPostEmojiSize', 'standardInlinePostEmojiSize', 'standardReactionEmojiSize', 'customPostEmojiSize', 'customInlinePostEmojiSize', 'customReactionEmojiSize'].entries()) {
                 const setting = settings.sections[index + 2] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>};
                 const element = setting.settings[0].component({informChange: jest.fn()});
-                const rows = element.props.children[0].props.children as React.ReactElement[];
+                const rows = sizeOptions(element);
                 expect(rows.find((row) => row.props.children[0].props.checked)?.props.children[0].props.value).toBe(expected[name as keyof typeof expected]);
+                expect(previewDetails(element).label).toMatch(/Preview: \d+ × \d+ px/);
             }
         } finally {
             useStateSpy.mockRestore();
@@ -223,10 +237,10 @@ describe('settings UI', () => {
             const setting = (settings.sections[1] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>}).settings[0];
             const render = (): React.ReactElement => setting.component({informChange: jest.fn()});
             const initial = render();
-            const option = (initial.props.children[0].props.children as React.ReactElement[]).find((row) => row.props.children[0].props.value === preset);
+            const option = (initial.props.children[1].props.children as React.ReactElement[]).find((row) => row.props.children[0].props.value === preset);
             option?.props.children[0].props.onChange();
             const updated = render();
-            const selected = (updated.props.children[0].props.children as React.ReactElement[]).find((row) => row.props.children[0].props.checked);
+            const selected = (updated.props.children[1].props.children as React.ReactElement[]).find((row) => row.props.children[0].props.checked);
             expect(selected?.props.children[0].props.value).toBe(preset);
         } finally {
             useStateSpy.mockRestore();
@@ -264,7 +278,7 @@ describe('settings UI', () => {
         const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
         try {
             const rendered = setting.component({informChange: jest.fn()});
-            const options = rendered.props.children[0].props.children as React.ReactElement[];
+            const options = sizeOptions(rendered);
             expect(options).toHaveLength(4);
             options.forEach((option) => {
                 const input = option.props.children[0] as React.ReactElement;
@@ -273,6 +287,164 @@ describe('settings UI', () => {
                 expect(label.type).toBe('label');
                 expect(input.props.id).toBe(label.props.htmlFor);
             });
+        } finally {
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
+    });
+
+    test.each([2, 3, 4, 5, 6, 7])('size section %s places its description above the options and preview', (sectionIndex) => {
+        const settings = createEnhancedEmojisUserSettingsConfig({enableEnhancedPostEmojis: true, enableEnhancedReactionEmojis: true, enableDeveloperMode: false}, 'en', sizes);
+        const section = settings.sections[sectionIndex] as {title: string; settings: Array<{helpText: string; component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>};
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation((initial: unknown) => [initial, jest.fn()]);
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
+
+        try {
+            const rendered = section.settings[0].component({informChange: jest.fn()});
+            expect(section.title).toBeTruthy();
+            expect(rendered.props.children[0].type).toBe('p');
+            expect(rendered.props.children[0].props.children).toBe(section.settings[0].helpText);
+            expect(rendered.props.children[1].props.className).toBe('enhanced-emojis-preference-setting__content');
+            expect(sizeOptions(rendered).length).toBeGreaterThan(0);
+            expect(rendered.props.children[1].props.children[1].props.className).toBe('enhanced-emojis-preference-setting__preview');
+        } finally {
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
+    });
+
+    test('preset description precedes its four radio options', () => {
+        const settings = createEnhancedEmojisUserSettingsConfig({enableEnhancedPostEmojis: true, enableEnhancedReactionEmojis: true, enableDeveloperMode: false}, 'en', sizes);
+        const section = settings.sections[1] as {settings: Array<{helpText: string; component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>};
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation((initial: unknown) => [initial, jest.fn()]);
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
+
+        try {
+            const rendered = section.settings[0].component({informChange: jest.fn()});
+            expect(rendered.props.children[0].type).toBe('p');
+            expect(rendered.props.children[0].props.children).toBe(section.settings[0].helpText);
+            expect(rendered.props.children[1].props.role).toBe('radiogroup');
+            expect((rendered.props.children[1].props.children as React.ReactElement[]).map((row) => row.props.children[0].props.value)).toEqual(['compact', 'balanced', 'large', 'custom']);
+        } finally {
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
+    });
+
+    test.each([
+        ['standardPostEmojiSize', 2, {default: 32, large: 48, extraLarge: 64, maxSize: 128}],
+        ['standardInlinePostEmojiSize', 3, {default: 20, medium: 32, large: 48, extraLarge: 64, maxSize: 128}],
+        ['standardReactionEmojiSize', 4, {default: 20, medium: 32, large: 64, maxSize: 128}],
+        ['customPostEmojiSize', 5, {default: 32, large: 48, extraLarge: 64, maxSize: 128}],
+        ['customInlinePostEmojiSize', 6, {default: 20, medium: 32, large: 48, extraLarge: 64, maxSize: 128}],
+        ['customReactionEmojiSize', 7, {default: 20, medium: 32, large: 64, maxSize: 128}],
+    ] as const)('%s previews each option without saving', (settingName, sectionIndex, pixelsByOption) => {
+        const settings = createEnhancedEmojisUserSettingsConfig({enableEnhancedPostEmojis: true, enableEnhancedReactionEmojis: true, enableDeveloperMode: false}, 'en', sizes, 'user-id');
+        const setting = (settings.sections[sectionIndex] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>}).settings[0];
+        const informChange = jest.fn();
+        let selectedValue: string | undefined;
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation((initial: string) => {
+            selectedValue ??= initial;
+            return [selectedValue, (value: string) => {
+                selectedValue = value;
+            }];
+        });
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
+
+        try {
+            const render = (): React.ReactElement => setting.component({informChange});
+            for (const [option, pixels] of Object.entries(pixelsByOption)) {
+                const rows = sizeOptions(render());
+                rows.find((row) => row.props.children[0].props.value === option)?.props.children[0].props.onChange();
+                const updated = render();
+                expect(previewDetails(updated)).toEqual({fontSize: `${pixels}px`, label: `Preview: ${pixels} × ${pixels} px`});
+                expect(informChange).toHaveBeenLastCalledWith(settingName, option);
+                expect(mockedSavePreferences).not.toHaveBeenCalled();
+            }
+        } finally {
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
+    });
+
+    test('canceling a previewed size restores the saved selection without persisting it', () => {
+        const settings = createEnhancedEmojisUserSettingsConfig({enableEnhancedPostEmojis: true, enableEnhancedReactionEmojis: true, enableDeveloperMode: false}, 'en', sizes, 'user-id');
+        const setting = (settings.sections[5] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>}).settings[0];
+        const informChange = jest.fn();
+        let selectedValue: string | undefined;
+        let cleanup: (() => void) | undefined;
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation((initial: string) => {
+            selectedValue ??= initial;
+            return [selectedValue, (value: string) => {
+                selectedValue = value;
+            }];
+        });
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation((effect) => {
+            cleanup ??= effect() as () => void;
+        });
+
+        try {
+            const render = (): React.ReactElement => setting.component({informChange});
+            const rows = sizeOptions(render());
+            rows.find((row) => row.props.children[0].props.value === 'maxSize')?.props.children[0].props.onChange();
+            expect(previewDetails(render())).toEqual({fontSize: '128px', label: 'Preview: 128 × 128 px'});
+            expect(mockedSavePreferences).not.toHaveBeenCalled();
+
+            cleanup?.();
+            selectedValue = undefined;
+            expect(previewDetails(render())).toEqual({fontSize: '32px', label: 'Preview: 32 × 32 px'});
+            expect(mockedSavePreferences).not.toHaveBeenCalled();
+        } finally {
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
+    });
+
+    test('preset draft changes update an open preview without adding listeners', () => {
+        const settings = createEnhancedEmojisUserSettingsConfig({enableEnhancedPostEmojis: true, enableEnhancedReactionEmojis: true, enableDeveloperMode: false}, 'en', sizes, 'user-id');
+        const setting = (settings.sections[2] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>}).settings[0];
+        const subscribeSpy = jest.spyOn(emojiSizeDraft, 'subscribeToEmojiSizeDraft');
+        let selectedValue: string | undefined;
+        let cleanup: (() => void) | undefined;
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation((initial: string) => {
+            selectedValue ??= initial;
+            return [selectedValue, (value: string) => {
+                selectedValue = value;
+            }];
+        });
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation((effect) => {
+            cleanup ??= effect() as () => void;
+        });
+
+        try {
+            const render = (): React.ReactElement => setting.component({informChange: jest.fn()});
+            expect(previewDetails(render())).toEqual({fontSize: '48px', label: 'Preview: 48 × 48 px'});
+            emojiSizeDraft.updateEmojiSizeDraft(getEmojiSizePresetValues('large'));
+            expect(previewDetails(render())).toEqual({fontSize: '64px', label: 'Preview: 64 × 64 px'});
+            expect(subscribeSpy).toHaveBeenCalledTimes(1);
+            expect(useEffectSpy).toHaveBeenCalledTimes(2);
+            expect(mockedSavePreferences).not.toHaveBeenCalled();
+        } finally {
+            cleanup?.();
+            subscribeSpy.mockRestore();
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
+    });
+
+    test('uses the German preview label', () => {
+        const settings = createEnhancedEmojisUserSettingsConfig({enableEnhancedPostEmojis: true, enableEnhancedReactionEmojis: true, enableDeveloperMode: false}, 'de', sizes);
+        const setting = (settings.sections[2] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>}).settings[0];
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation((initial: unknown) => [initial, jest.fn()]);
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
+        try {
+            expect(previewDetails(setting.component({informChange: jest.fn()}))).toEqual({fontSize: '48px', label: 'Vorschau: 48 × 48 px'});
         } finally {
             useStateSpy.mockRestore();
             useEffectSpy.mockRestore();
@@ -302,14 +474,31 @@ describe('settings UI', () => {
         expect(mockedSavePreferences).not.toHaveBeenCalled();
     });
 
-    test('master toggle remains the only boolean preference', () => {
+    test('master description precedes the toggle and follows its unsaved state', () => {
         mockedUseSelector.mockReturnValue(false);
-        jest.spyOn(React, 'useState').mockReturnValue([false, jest.fn()]);
-        jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
+        let enabled = false;
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation(() => [enabled, (value: boolean) => {
+            enabled = value;
+        }]);
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
         const Component = createMasterEnableSettingComponent(getEnhancedEmojisTranslations('en'));
         const informChange = jest.fn();
-        const rendered = Component({informChange});
-        rendered.props.onClick();
-        expect(informChange).toHaveBeenCalledWith('enableEnhancedEmojis', 'true');
+        try {
+            const render = (): React.ReactElement => Component({informChange});
+            const initial = render();
+            expect(initial.props.children[0].props.children).toBe('Enable Enhanced Emojis to customize your emoji appearance.');
+            expect(initial.props.children[1].props.role).toBe('switch');
+            initial.props.children[1].props.onClick();
+
+            const updated = render();
+            expect(updated.props.children[0].props.children).toBe('Disable Enhanced Emojis.');
+            expect(updated.props.children[1].props['aria-checked']).toBe(true);
+            expect(informChange).toHaveBeenLastCalledWith('enableEnhancedEmojis', 'true');
+            expect(mockedSavePreferences).not.toHaveBeenCalled();
+        } finally {
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
     });
 });

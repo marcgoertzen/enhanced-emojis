@@ -22,6 +22,9 @@ import {
     USER_PREFERENCES_CATEGORY,
     detectEmojiSizePreset,
     getEmojiSizePresetValues,
+    getInlinePostEmojiSizePixels,
+    getPostEmojiSizePixels,
+    getReactionEmojiSizePixels,
     type EmojiSizePreset,
 } from 'config';
 import * as enhancedEmojisDebug from 'debug/enhanced-emojis-debug';
@@ -195,13 +198,16 @@ function createBooleanPreferenceSettingComponent(
             informChange(preferenceName, nextEnabled ? 'true' : 'false');
         };
 
-        return renderToggleSetting({
-            checked: enabled,
-            label,
-            offText: translations['enhanced_emojis.settings.enable.state.off'],
-            onText: translations['enhanced_emojis.settings.enable.state.on'],
-            onToggle: toggleEnabled,
-        });
+        return React.createElement('div', {className: 'enhanced-emojis-preference-setting'},
+            React.createElement('p', {className: 'enhanced-emojis-preference-setting__help'}, enabled ? translations['enhanced_emojis.settings.enable.enabled_message'] : translations['enhanced_emojis.settings.enable.disabled_message']),
+            renderToggleSetting({
+                checked: enabled,
+                label,
+                offText: translations['enhanced_emojis.settings.enable.state.off'],
+                onText: translations['enhanced_emojis.settings.enable.state.on'],
+                onToggle: toggleEnabled,
+            }),
+        );
     };
 }
 
@@ -231,6 +237,8 @@ function createEmojiSizePreferenceSection(
             helpText: emojiType === 'standard' ? translations['enhanced_emojis.settings.standard.post.help_text'] : translations['enhanced_emojis.settings.custom.post.help_text'],
             defaultValue: emojiType === 'standard' ? preferences.standardPostEmojiSize : preferences.customPostEmojiSize,
             options: getPostEmojiSizeOptions(translations),
+            previewLabel: translations['enhanced_emojis.settings.preview'],
+            previewSizePixels: getPostEmojiSizePixels,
             onSubmit,
         });
     }
@@ -244,6 +252,8 @@ function createEmojiSizePreferenceSection(
             helpText: emojiType === 'standard' ? translations['enhanced_emojis.settings.standard.inline_post.help_text'] : translations['enhanced_emojis.settings.custom.inline_post.help_text'],
             defaultValue: emojiType === 'standard' ? preferences.standardInlinePostEmojiSize : preferences.customInlinePostEmojiSize,
             options: getInlinePostEmojiSizeOptions(translations),
+            previewLabel: translations['enhanced_emojis.settings.preview'],
+            previewSizePixels: getInlinePostEmojiSizePixels,
             onSubmit,
         });
     }
@@ -256,6 +266,8 @@ function createEmojiSizePreferenceSection(
         helpText: emojiType === 'standard' ? translations['enhanced_emojis.settings.standard.reaction.help_text'] : translations['enhanced_emojis.settings.custom.reaction.help_text'],
         defaultValue: emojiType === 'standard' ? preferences.standardReactionEmojiSize : preferences.customReactionEmojiSize,
         options: getReactionEmojiSizeOptions(translations),
+        previewLabel: translations['enhanced_emojis.settings.preview'],
+        previewSizePixels: getReactionEmojiSizePixels,
         onSubmit,
     });
 }
@@ -370,22 +382,6 @@ export function createEnhancedEmojisUserSettingsConfig(
             component: createMasterEnableSettingComponent(translations),
         },
     ];
-
-    if (normalizedUserPreferences.enableEnhancedEmojis) {
-        generalSettings.push({
-            type: 'custom' as const,
-            name: 'enableEnhancedEmojisEnabledMessage',
-            component: createMessageSettingComponent(translations['enhanced_emojis.settings.enable.enabled_message']),
-        });
-    }
-
-    if (!normalizedUserPreferences.enableEnhancedEmojis) {
-        generalSettings.push({
-            type: 'custom' as const,
-            name: 'enableEnhancedEmojisDisabledMessage',
-            component: createMessageSettingComponent(translations['enhanced_emojis.settings.enable.disabled_message']),
-        });
-    }
 
     if (normalizedUserPreferences.enableEnhancedEmojis && !normalizedAdminConfig.enableCustomPostEmojis && !normalizedAdminConfig.enableCustomReactionEmojis && !normalizedAdminConfig.enableStandardPostEmojis && !normalizedAdminConfig.enableStandardReactionEmojis) {
         generalSettings.push({

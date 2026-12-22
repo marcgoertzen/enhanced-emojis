@@ -65,6 +65,7 @@ Behavior:
 - Users must explicitly enable `Enable Enhanced Emojis` before any visual changes apply.
 - User preferences never override admin-disabled features.
 - Hidden preferences remain stored and apply again when the related feature becomes available.
+- Each size setting previews the selected emoji size immediately; the size is saved only when you click Save.
 
 Post sizing:
 

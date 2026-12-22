@@ -16,6 +16,53 @@
 }
 
 /* User settings radio options */
+.enhanced-emojis-preference-setting > .enhanced-emojis-preference-setting__help {
+    margin: 0 0 8px;
+}
+
+.enhanced-emojis-preference-setting__content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.enhanced-emojis-preference-setting__content > .enhanced-emojis-preference-setting__options,
+.enhanced-emojis-preference-setting__preview {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.enhanced-emojis-preference-setting__preview {
+    display: flex;
+    height: 160px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.enhanced-emojis-preference-setting__preview-emoji-frame {
+    display: flex;
+    width: 128px;
+    height: 128px;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
+.enhanced-emojis-preference-setting__preview-emoji {
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.enhanced-emojis-preference-setting__preview-label {
+    color: var(--center-channel-color);
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    opacity: 0.8;
+}
+
 .enhanced-emojis-preference-setting__option {
     display: flex;
     align-items: center;

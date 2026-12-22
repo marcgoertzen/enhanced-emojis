@@ -8,6 +8,7 @@
     "enhanced_emojis.settings.enable.disabled_message": "Aktiviere Enhanced Emojis, um das Erscheinungsbild deiner Emojis anzupassen.",
     "enhanced_emojis.settings.standard.title": "Standard-Emojis",
     "enhanced_emojis.settings.custom.title": "Benutzerdefinierte Emojis",
+    "enhanced_emojis.settings.preview": "Vorschau",
     "enhanced_emojis.settings.preset.title": "Emoji-Größenvoreinstellung",
     "enhanced_emojis.settings.preset.help_text": "Konfiguriere alle Größen für benutzerdefinierte und Standard-Emojis gleichzeitig. Einzelne Größen können anschließend angepasst werden.",
     "enhanced_emojis.settings.preset.option.compact": "Kompakt",

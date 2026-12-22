@@ -16,6 +16,8 @@ export interface EmojiPreferenceSettingDescriptor<ValueType extends string> {
     defaultValue: ValueType;
     options: Array<{ text: string; value: ValueType }>;
     onValueChange?: (value: ValueType, informChange: (name: string, value: string) => void) => void;
+    previewLabel?: string;
+    previewSizePixels?: (value: ValueType) => number;
 }
 
 export interface EmojiPreferenceSectionDescriptor<ValueType extends string> extends EmojiPreferenceSettingDescriptor<ValueType> {
@@ -56,26 +58,47 @@ function createEmojiPreferenceComponent<ValueType extends string>(
             informChange(descriptor.settingName, value);
         };
 
-        return React.createElement('div', {className: 'enhanced-emojis-preference-setting'},
-            React.createElement('div', {
-                'aria-label': descriptor.settingTitle,
-                className: 'enhanced-emojis-preference-setting__options',
-                role: 'radiogroup',
-            }, descriptor.options.map((option) => {
-                const optionId = `enhanced-emojis-${descriptor.settingName}-${option.value}`;
-                return React.createElement('div', {key: option.value, className: 'enhanced-emojis-preference-setting__option'},
-                    React.createElement('input', {
-                        checked: selectedValue === option.value,
-                        id: optionId,
-                        name: descriptor.settingName,
-                        onChange: () => selectValue(option.value),
-                        type: 'radio',
-                        value: option.value,
-                    }),
-                    React.createElement('label', {htmlFor: optionId}, option.text),
-                );
-            })),
-            React.createElement('p', {className: 'enhanced-emojis-preference-setting__help'}, descriptor.helpText),
+        const previewSize = descriptor.previewSizePixels?.(selectedValue);
+
+        const options = React.createElement('div', {
+            'aria-label': descriptor.settingTitle,
+            className: 'enhanced-emojis-preference-setting__options',
+            role: 'radiogroup',
+        }, descriptor.options.map((option) => {
+            const optionId = `enhanced-emojis-${descriptor.settingName}-${option.value}`;
+            return React.createElement('div', {key: option.value, className: 'enhanced-emojis-preference-setting__option'},
+                React.createElement('input', {
+                    checked: selectedValue === option.value,
+                    id: optionId,
+                    name: descriptor.settingName,
+                    onChange: () => selectValue(option.value),
+                    type: 'radio',
+                    value: option.value,
+                }),
+                React.createElement('label', {htmlFor: optionId}, option.text),
+            );
+        }));
+        const help = React.createElement('p', {className: 'enhanced-emojis-preference-setting__help'}, descriptor.helpText);
+
+        if (previewSize === undefined) {
+            return React.createElement('div', {className: 'enhanced-emojis-preference-setting'}, help, options);
+        }
+
+        return React.createElement('div', {className: 'enhanced-emojis-preference-setting enhanced-emojis-preference-setting--with-preview'},
+            help,
+            React.createElement('div', {className: 'enhanced-emojis-preference-setting__content'},
+                options,
+                React.createElement('div', {className: 'enhanced-emojis-preference-setting__preview'},
+                    React.createElement('div', {className: 'enhanced-emojis-preference-setting__preview-emoji-frame'},
+                        React.createElement('span', {
+                            'aria-hidden': true,
+                            className: 'enhanced-emojis-preference-setting__preview-emoji',
+                            style: {fontSize: `${previewSize}px`},
+                        }, '🙂'),
+                    ),
+                    React.createElement('span', {className: 'enhanced-emojis-preference-setting__preview-label'}, `${descriptor.previewLabel}: ${previewSize} × ${previewSize} px`),
+                ),
+            ),
         );
     };
 }
