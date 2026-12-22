@@ -93,6 +93,8 @@ export default class EnhancedEmojisPlugin {
 
     private initialConfigSyncTimeoutId?: ReturnType<typeof globalThis.setTimeout>;
 
+    private initializationId = 0;
+
     private hasLoggedRuntimeIdentity = false;
 
     private readonly postEmojiFeature = new PostEmojiFeature();
@@ -103,9 +105,16 @@ export default class EnhancedEmojisPlugin {
         registry: PluginRegistry,
         store: Store,
     ): Promise<void> {
+        this.uninitialize();
+        const initializationId = this.initializationId;
+        const adminConfig = await fetchEnhancedEmojisAdminConfig();
+        if (initializationId !== this.initializationId) {
+            return;
+        }
+
         this.registry = registry;
         this.store = store;
-        this.adminConfig = await fetchEnhancedEmojisAdminConfig();
+        this.adminConfig = adminConfig;
         enhancedEmojisDebug.debugLog('admin_config_loaded', {
             adminDeveloperModeEnabled: this.adminConfig.enableDeveloperMode,
             adminCustomPostEmojisEnabled: this.adminConfig.enableCustomPostEmojis,
@@ -135,6 +144,7 @@ export default class EnhancedEmojisPlugin {
     }
 
     public uninitialize(): void {
+        this.initializationId += 1;
         this.unsubscribe?.();
         this.unsubscribe = undefined;
 
@@ -148,6 +158,7 @@ export default class EnhancedEmojisPlugin {
         this.clearInitialConfigSyncTimeout();
 
         this.rootElement = undefined;
+        this.adminConfig = DEFAULT_ENHANCED_EMOJIS_CONFIG;
         this.store = undefined;
         this.registry = undefined;
         this.lastAppliedConfigSignature = undefined;
