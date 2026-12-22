@@ -8,6 +8,7 @@ Enhanced Emojis is a Mattermost plugin that improves custom and standard emoji r
 - Separate sizing for standalone and inline post emojis
 - Larger custom and standard emoji reactions with size-aware chip layout
 - Per-user enable/disable setting with six independent size preferences for custom and standard emojis
+- Compact, Balanced, Large, and Custom presets with live previews for individual sizes
 - Admin-controlled custom/standard post, reaction, and developer-mode availability
 - WebApp user settings localized to English and German
 
@@ -66,6 +67,16 @@ Behavior:
 - User preferences never override admin-disabled features.
 - Hidden preferences remain stored and apply again when the related feature becomes available.
 - Each size setting previews the selected emoji size immediately; the size is saved only when you click Save.
+- Cancel discards unsaved size changes, including changes shown in the preview.
+- Setting descriptions appear below their titles and above their controls.
+
+The **Emoji Size Preset** setting applies Compact, Balanced, or Large values to all six size preferences together.
+Custom reflects individually adjusted sizes that do not match one of those presets. You can adjust individual sizes
+after choosing a preset.
+
+Each individual size setting shows a representative Unicode emoji and its dimensions beside the size options. Selecting
+an option updates the preview immediately, using the pixel sizes listed below. The preview does not use a Mattermost
+custom emoji asset. Changes are saved only with **Save**.
 
 Post sizing:
 
@@ -98,6 +109,11 @@ shared `postEmojiSize`, `inlinePostEmojiSize`, and `reactionEmojiSize` preferenc
 types until separate values are saved. Existing `Enable Enhanced Post Emojis` and `Enable Enhanced Reaction Emojis`
 administrator values are used as fallbacks for the corresponding custom and standard gates until the new explicit gates
 are configured. Existing users must still enable the `Enhanced Emojis` master setting for visual changes to apply.
+
+## Upgrading from v0.5.0
+
+Version `0.6.0` adds size presets and live previews to user settings. Existing size preferences remain available for
+individual adjustment; selecting a preset updates the six preferences together when saved.
 
 ## Developer Mode
 

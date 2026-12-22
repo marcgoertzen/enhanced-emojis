@@ -4,11 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and the project uses Semantic Versioning.
 
-## [Unreleased]
+## [0.6.0] - Unreleased
 
 ### Added
 
-- Added live emoji size previews to the six user size settings.
+- Added Compact, Balanced, Large, and Custom emoji size presets for all six size settings.
+- Added live size previews to all six individual settings, with immediate updates and localized labels.
+
+### Changed
+
+- Placed help text consistently above settings controls and refined the preview layout.
+- Updated project documentation and WebApp dependencies.
+
+### Fixed
+
+- Made standard and custom post emoji enhancement independent when either administrator feature gate is disabled.
+- Improved WebApp initialization and deactivation cleanup, including stale configuration responses and Redux subscriptions.
 
 ## [0.5.0]
 
