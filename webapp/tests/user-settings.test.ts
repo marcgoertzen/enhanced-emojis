@@ -42,11 +42,15 @@ function registeredSettings(target: ReturnType<typeof registry>) {
 }
 
 function previewDetails(rendered: React.ReactElement): {fontSize: string; label: string} {
-    const preview = rendered.props.children[1] as React.ReactElement;
+    const preview = rendered.props.children[1].props.children[1] as React.ReactElement;
     return {
         fontSize: preview.props.children[0].props.children.props.style.fontSize,
         label: preview.props.children[1].props.children,
     };
+}
+
+function sizeOptions(rendered: React.ReactElement): React.ReactElement[] {
+    return rendered.props.children[1].props.children[0].props.children as React.ReactElement[];
 }
 
 describe('user preference migration and persistence', () => {
@@ -208,7 +212,7 @@ describe('settings UI', () => {
             for (const [index, name] of ['standardPostEmojiSize', 'standardInlinePostEmojiSize', 'standardReactionEmojiSize', 'customPostEmojiSize', 'customInlinePostEmojiSize', 'customReactionEmojiSize'].entries()) {
                 const setting = settings.sections[index + 2] as {settings: Array<{component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>};
                 const element = setting.settings[0].component({informChange: jest.fn()});
-                const rows = element.props.children[0].props.children as React.ReactElement[];
+                const rows = sizeOptions(element);
                 expect(rows.find((row) => row.props.children[0].props.checked)?.props.children[0].props.value).toBe(expected[name as keyof typeof expected]);
                 expect(previewDetails(element).label).toMatch(/Preview: \d+px/);
             }
@@ -274,7 +278,7 @@ describe('settings UI', () => {
         const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
         try {
             const rendered = setting.component({informChange: jest.fn()});
-            const options = rendered.props.children[0].props.children as React.ReactElement[];
+            const options = sizeOptions(rendered);
             expect(options).toHaveLength(4);
             options.forEach((option) => {
                 const input = option.props.children[0] as React.ReactElement;
@@ -283,6 +287,27 @@ describe('settings UI', () => {
                 expect(label.type).toBe('label');
                 expect(input.props.id).toBe(label.props.htmlFor);
             });
+        } finally {
+            useStateSpy.mockRestore();
+            useEffectSpy.mockRestore();
+        }
+    });
+
+    test.each([2, 3, 4, 5, 6, 7])('size section %s places its description above the options and preview', (sectionIndex) => {
+        const settings = createEnhancedEmojisUserSettingsConfig({enableEnhancedPostEmojis: true, enableEnhancedReactionEmojis: true, enableDeveloperMode: false}, 'en', sizes);
+        const section = settings.sections[sectionIndex] as {title: string; settings: Array<{helpText: string; component: (props: {informChange: (name: string, value: string) => void}) => React.ReactElement}>};
+        const useStateSpy = jest.spyOn(React, 'useState');
+        (useStateSpy as jest.Mock).mockImplementation((initial: unknown) => [initial, jest.fn()]);
+        const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
+
+        try {
+            const rendered = section.settings[0].component({informChange: jest.fn()});
+            expect(section.title).toBeTruthy();
+            expect(rendered.props.children[0].type).toBe('p');
+            expect(rendered.props.children[0].props.children).toBe(section.settings[0].helpText);
+            expect(rendered.props.children[1].props.className).toBe('enhanced-emojis-preference-setting__content');
+            expect(sizeOptions(rendered).length).toBeGreaterThan(0);
+            expect(rendered.props.children[1].props.children[1].props.className).toBe('enhanced-emojis-preference-setting__preview');
         } finally {
             useStateSpy.mockRestore();
             useEffectSpy.mockRestore();
@@ -313,7 +338,7 @@ describe('settings UI', () => {
         try {
             const render = (): React.ReactElement => setting.component({informChange});
             for (const [option, pixels] of Object.entries(pixelsByOption)) {
-                const rows = render().props.children[0].props.children as React.ReactElement[];
+                const rows = sizeOptions(render());
                 rows.find((row) => row.props.children[0].props.value === option)?.props.children[0].props.onChange();
                 const updated = render();
                 expect(previewDetails(updated)).toEqual({fontSize: `${pixels}px`, label: `Preview: ${pixels}px`});
@@ -345,7 +370,7 @@ describe('settings UI', () => {
 
         try {
             const render = (): React.ReactElement => setting.component({informChange});
-            const rows = render().props.children[0].props.children as React.ReactElement[];
+            const rows = sizeOptions(render());
             rows.find((row) => row.props.children[0].props.value === 'maxSize')?.props.children[0].props.onChange();
             expect(previewDetails(render())).toEqual({fontSize: '128px', label: 'Preview: 128px'});
             expect(mockedSavePreferences).not.toHaveBeenCalled();
