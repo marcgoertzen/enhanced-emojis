@@ -13,7 +13,7 @@ Enhanced Emojis is a Mattermost plugin that improves custom and standard emoji r
 
 ## Compatibility
 
-- Minimum server version: `10.0.0`
+- Manifest-declared minimum server version: `10.0.0`. Compatibility across Mattermost versions has not yet been verified.
 - Plugin ID: `io.github.marcgoertzen.enhanced-emojis`
 - Release package: `io.github.marcgoertzen.enhanced-emojis.tar.gz`
 

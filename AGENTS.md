@@ -17,24 +17,30 @@ This repository contains a Mattermost plugin.
 - `webapp/src/` – plugin source code
 - `webapp/src/styles.css` – CSS customizations
 - `assets/` – plugin assets (icon, images)
-- `server/` – optional Go backend (currently unused)
+- `server/` – minimal Go server exposing administrator configuration through `/config`
 
-The current implementation targets the WebApp only.
+The WebApp handles emoji rendering and user settings. The Go server supplies administrator configuration to the WebApp.
 
-Do not introduce server-side functionality unless explicitly requested.
+Do not introduce additional server-side functionality unless explicitly requested.
 
 ---
 
 # Project Goals
 
-Current priorities:
+The current implementation sizes custom and standard emojis in posts and reactions, with administrator feature gates and
+per-user settings. Current development priorities are:
 
-1. Improve visibility of custom emojis
-2. Improve visibility of standard Unicode emojis
-3. Improve emoji reactions
-4. Improve emoji picker rendering
-5. Add configurable settings
-6. Keep compatibility with current Mattermost versions
+1. Functional correctness
+2. Stability and lifecycle cleanup
+3. Verified Mattermost compatibility
+4. Performance
+5. Security
+6. Automated testing
+7. Documentation and Marketplace readiness
+
+These are areas for ongoing review and improvement, not claims that the corresponding audits are complete.
+The manifest declares Mattermost `10.0.0` as the minimum server version; supported versions still need verification.
+Emoji Picker enhancements are possible future work and are outside the current implementation and planned v1.0.0 scope.
 
 Always prefer small, incremental improvements.
 
@@ -66,8 +72,8 @@ Always prefer small, incremental improvements.
 
 # Mattermost Plugin Guidelines
 
-- Prefer WebApp-only solutions.
-- Do not introduce Go code unless required.
+- Keep rendering and user settings in the WebApp.
+- Keep the Go server limited to configuration delivery unless additional server-side functionality is explicitly requested.
 - Use the Mattermost Plugin API whenever possible.
 - Avoid monkey patches.
 - Avoid modifying Mattermost internals.
@@ -106,7 +112,6 @@ Example:
 
 - Posts
 - Reactions
-- Emoji Picker
 
 ---
 
@@ -114,14 +119,8 @@ Example:
 
 Implement features independently.
 
-Preferred implementation order:
-
-1. Custom emojis in posts
-2. Unicode emojis in posts
-3. Emoji reactions
-4. Emoji picker
-5. User settings
-6. Admin settings
+For changes to existing features, address the relevant correctness, lifecycle, compatibility, performance, security,
+testing, or documentation issue. Treat Emoji Picker enhancements as separate future work.
 
 Every feature should be functional before starting the next one.
 
@@ -191,16 +190,18 @@ Never implement multiple unrelated features in a single change.
 
 # Current Scope
 
-Currently in scope:
+Current implementation:
 
-- Larger custom emojis
-- Larger Unicode emojis
-- Improved emoji rendering
-- CSS-based UI enhancements
-- Optional plugin settings
+- Custom and standard emojis in standalone and inline posts and reactions
+- Six independent user size preferences and a user master toggle
+- Four administrator emoji feature gates and Developer Mode
+- English and German WebApp user settings
+
+Current development scope includes focused fixes and verification for these features and Marketplace readiness.
 
 Currently out of scope:
 
+- Emoji Picker enhancements for v1.0.0
 - Server-side business logic
 - Database storage
 - External services
