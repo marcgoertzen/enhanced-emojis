@@ -16,6 +16,8 @@ export interface EmojiPreferenceSettingDescriptor<ValueType extends string> {
     defaultValue: ValueType;
     options: Array<{ text: string; value: ValueType }>;
     onValueChange?: (value: ValueType, informChange: (name: string, value: string) => void) => void;
+    previewLabel?: string;
+    previewSizePixels?: (value: ValueType) => number;
 }
 
 export interface EmojiPreferenceSectionDescriptor<ValueType extends string> extends EmojiPreferenceSettingDescriptor<ValueType> {
@@ -56,7 +58,9 @@ function createEmojiPreferenceComponent<ValueType extends string>(
             informChange(descriptor.settingName, value);
         };
 
-        return React.createElement('div', {className: 'enhanced-emojis-preference-setting'},
+        const previewSize = descriptor.previewSizePixels?.(selectedValue);
+
+        return React.createElement('div', {className: `enhanced-emojis-preference-setting${previewSize === undefined ? '' : ' enhanced-emojis-preference-setting--with-preview'}`},
             React.createElement('div', {
                 'aria-label': descriptor.settingTitle,
                 className: 'enhanced-emojis-preference-setting__options',
@@ -75,6 +79,16 @@ function createEmojiPreferenceComponent<ValueType extends string>(
                     React.createElement('label', {htmlFor: optionId}, option.text),
                 );
             })),
+            previewSize === undefined ? null : React.createElement('div', {className: 'enhanced-emojis-preference-setting__preview'},
+                React.createElement('div', {className: 'enhanced-emojis-preference-setting__preview-emoji-frame'},
+                    React.createElement('span', {
+                        'aria-hidden': true,
+                        className: 'enhanced-emojis-preference-setting__preview-emoji',
+                        style: {fontSize: `${previewSize}px`},
+                    }, '🙂'),
+                ),
+                React.createElement('span', {className: 'enhanced-emojis-preference-setting__preview-label'}, `${descriptor.previewLabel}: ${previewSize}px`),
+            ),
             React.createElement('p', {className: 'enhanced-emojis-preference-setting__help'}, descriptor.helpText),
         );
     };

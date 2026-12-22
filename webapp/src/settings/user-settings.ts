@@ -22,6 +22,9 @@ import {
     USER_PREFERENCES_CATEGORY,
     detectEmojiSizePreset,
     getEmojiSizePresetValues,
+    getInlinePostEmojiSizePixels,
+    getPostEmojiSizePixels,
+    getReactionEmojiSizePixels,
     type EmojiSizePreset,
 } from 'config';
 import * as enhancedEmojisDebug from 'debug/enhanced-emojis-debug';
@@ -231,6 +234,8 @@ function createEmojiSizePreferenceSection(
             helpText: emojiType === 'standard' ? translations['enhanced_emojis.settings.standard.post.help_text'] : translations['enhanced_emojis.settings.custom.post.help_text'],
             defaultValue: emojiType === 'standard' ? preferences.standardPostEmojiSize : preferences.customPostEmojiSize,
             options: getPostEmojiSizeOptions(translations),
+            previewLabel: translations['enhanced_emojis.settings.preview'],
+            previewSizePixels: getPostEmojiSizePixels,
             onSubmit,
         });
     }
@@ -244,6 +249,8 @@ function createEmojiSizePreferenceSection(
             helpText: emojiType === 'standard' ? translations['enhanced_emojis.settings.standard.inline_post.help_text'] : translations['enhanced_emojis.settings.custom.inline_post.help_text'],
             defaultValue: emojiType === 'standard' ? preferences.standardInlinePostEmojiSize : preferences.customInlinePostEmojiSize,
             options: getInlinePostEmojiSizeOptions(translations),
+            previewLabel: translations['enhanced_emojis.settings.preview'],
+            previewSizePixels: getInlinePostEmojiSizePixels,
             onSubmit,
         });
     }
@@ -256,6 +263,8 @@ function createEmojiSizePreferenceSection(
         helpText: emojiType === 'standard' ? translations['enhanced_emojis.settings.standard.reaction.help_text'] : translations['enhanced_emojis.settings.custom.reaction.help_text'],
         defaultValue: emojiType === 'standard' ? preferences.standardReactionEmojiSize : preferences.customReactionEmojiSize,
         options: getReactionEmojiSizeOptions(translations),
+        previewLabel: translations['enhanced_emojis.settings.preview'],
+        previewSizePixels: getReactionEmojiSizePixels,
         onSubmit,
     });
 }
