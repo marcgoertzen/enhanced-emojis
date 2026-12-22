@@ -96,7 +96,7 @@ function createEmojiPreferenceComponent<ValueType extends string>(
                             style: {fontSize: `${previewSize}px`},
                         }, '🙂'),
                     ),
-                    React.createElement('span', {className: 'enhanced-emojis-preference-setting__preview-label'}, `${descriptor.previewLabel}: ${previewSize}px`),
+                    React.createElement('span', {className: 'enhanced-emojis-preference-setting__preview-label'}, `${descriptor.previewLabel}: ${previewSize} × ${previewSize} px`),
                 ),
             ),
         );

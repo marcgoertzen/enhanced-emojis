@@ -214,7 +214,7 @@ describe('settings UI', () => {
                 const element = setting.settings[0].component({informChange: jest.fn()});
                 const rows = sizeOptions(element);
                 expect(rows.find((row) => row.props.children[0].props.checked)?.props.children[0].props.value).toBe(expected[name as keyof typeof expected]);
-                expect(previewDetails(element).label).toMatch(/Preview: \d+px/);
+                expect(previewDetails(element).label).toMatch(/Preview: \d+ × \d+ px/);
             }
         } finally {
             useStateSpy.mockRestore();
@@ -341,7 +341,7 @@ describe('settings UI', () => {
                 const rows = sizeOptions(render());
                 rows.find((row) => row.props.children[0].props.value === option)?.props.children[0].props.onChange();
                 const updated = render();
-                expect(previewDetails(updated)).toEqual({fontSize: `${pixels}px`, label: `Preview: ${pixels}px`});
+                expect(previewDetails(updated)).toEqual({fontSize: `${pixels}px`, label: `Preview: ${pixels} × ${pixels} px`});
                 expect(informChange).toHaveBeenLastCalledWith(settingName, option);
                 expect(mockedSavePreferences).not.toHaveBeenCalled();
             }
@@ -372,12 +372,12 @@ describe('settings UI', () => {
             const render = (): React.ReactElement => setting.component({informChange});
             const rows = sizeOptions(render());
             rows.find((row) => row.props.children[0].props.value === 'maxSize')?.props.children[0].props.onChange();
-            expect(previewDetails(render())).toEqual({fontSize: '128px', label: 'Preview: 128px'});
+            expect(previewDetails(render())).toEqual({fontSize: '128px', label: 'Preview: 128 × 128 px'});
             expect(mockedSavePreferences).not.toHaveBeenCalled();
 
             cleanup?.();
             selectedValue = undefined;
-            expect(previewDetails(render())).toEqual({fontSize: '32px', label: 'Preview: 32px'});
+            expect(previewDetails(render())).toEqual({fontSize: '32px', label: 'Preview: 32 × 32 px'});
             expect(mockedSavePreferences).not.toHaveBeenCalled();
         } finally {
             useStateSpy.mockRestore();
@@ -404,9 +404,9 @@ describe('settings UI', () => {
 
         try {
             const render = (): React.ReactElement => setting.component({informChange: jest.fn()});
-            expect(previewDetails(render())).toEqual({fontSize: '48px', label: 'Preview: 48px'});
+            expect(previewDetails(render())).toEqual({fontSize: '48px', label: 'Preview: 48 × 48 px'});
             emojiSizeDraft.updateEmojiSizeDraft(getEmojiSizePresetValues('large'));
-            expect(previewDetails(render())).toEqual({fontSize: '64px', label: 'Preview: 64px'});
+            expect(previewDetails(render())).toEqual({fontSize: '64px', label: 'Preview: 64 × 64 px'});
             expect(subscribeSpy).toHaveBeenCalledTimes(1);
             expect(useEffectSpy).toHaveBeenCalledTimes(2);
             expect(mockedSavePreferences).not.toHaveBeenCalled();
@@ -425,7 +425,7 @@ describe('settings UI', () => {
         (useStateSpy as jest.Mock).mockImplementation((initial: unknown) => [initial, jest.fn()]);
         const useEffectSpy = jest.spyOn(React, 'useEffect').mockImplementation(() => undefined);
         try {
-            expect(previewDetails(setting.component({informChange: jest.fn()}))).toEqual({fontSize: '48px', label: 'Vorschau: 48px'});
+            expect(previewDetails(setting.component({informChange: jest.fn()}))).toEqual({fontSize: '48px', label: 'Vorschau: 48 × 48 px'});
         } finally {
             useStateSpy.mockRestore();
             useEffectSpy.mockRestore();
