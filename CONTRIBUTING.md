@@ -10,7 +10,7 @@ rendering unless a change explicitly requires broader scope.
 
 1. Keep changes small and focused.
 2. Prefer CSS over JavaScript when styling alone is sufficient.
-3. Do not introduce server-side functionality unless it is explicitly requested.
+3. Keep the Go server limited to configuration delivery; do not introduce additional server-side functionality unless it is explicitly requested.
 4. Avoid adding dependencies unless they are clearly necessary.
 5. Keep naming and repository metadata consistent with `plugin.json`.
 
@@ -36,13 +36,14 @@ rendering unless a change explicitly requires broader scope.
 Before opening a release-related change, run:
 
 ```bash
+go test ./...
 npm run lint
 npm run typecheck
 npm run test
 npm run verify
 ```
 
-`npm run verify` runs lint, typecheck, tests, and packaging.
+`npm run verify` runs WebApp lint, typecheck, tests, and packaging. Run `go test ./...` separately for the Go server.
 
 ## Developer Mode
 
